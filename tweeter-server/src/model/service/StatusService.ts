@@ -129,16 +129,15 @@ export class StatusService {
           authToken,
           userAlias,
           25,
-          null
+          lastFollower // continue after the last follower already fetched
         );
-      console.log(loadMoreFollowers, hasMoreFollowers);
       allFollowers = [...allFollowers, ...loadMoreFollowers];
       const getLastFollower = allFollowers.at(-1);
       lastFollower = getLastFollower === undefined ? null : getLastFollower;
-      hasMore = hasMoreFollowers;
+      // Stop on an empty page too, so a bad cursor can never loop forever.
+      hasMore = hasMoreFollowers && loadMoreFollowers.length > 0;
     } while (hasMore);
     //Send the post to the feed of all the followers
-    console.log(allFollowers);
     for (let follower of allFollowers) {
       await this.feedsDAO.putFeed(follower.alias, newStatus);
     }
